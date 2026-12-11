@@ -35,7 +35,7 @@ class SavedConnectionController(private val service: SavedConnectionService) {
     }
 
     @PostMapping("/{id}/connect")
-    fun connect(@PathVariable("id") id: String): ResponseEntity<ResultPrint<MutableList<String?>>> =
+    fun connect(@PathVariable("id") id: String): ResponseEntity<ResultPrint<List<String>>> =
         ResponseEntity.ok(ResultPrint.success(service.connect(id)))
 
     @PostMapping("/session")
