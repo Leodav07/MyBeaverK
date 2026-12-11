@@ -23,6 +23,7 @@ data/
 .env
 .git/
 .dockerignore
+Dockerfile
 
 ### NetBeans ###
 /nbproject/private/

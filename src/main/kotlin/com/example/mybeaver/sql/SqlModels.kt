@@ -15,7 +15,7 @@ data class StatementResult(
     val columns: List<String> = emptyList(),
     val rows: List<List<String?>> = emptyList(),
     val truncated: Boolean = false,
-    val updateCount: Long? = null,
+    val updateCount: Int? = null,
     val message: String? = null,
     val elapsedMs: Long = 0
 )

@@ -17,16 +17,13 @@ class ConnectionProvider(
 ) {
 
     @Throws(SQLException::class)
-    fun open(connectionId: String, database: String? = null, allowMultiQueries: Boolean = false): Connection {
+    fun open(connectionId: String, database: String? = null): Connection {
         val saved = storage.searchConnection(connectionId)
             ?: sessions.find(connectionId)
             ?: throw ConnectionNotFoundException(connectionId)
+
         val password = cipher.decrypt(saved.password)
-
-        val options = mutableListOf("connectTimeout=5000")
-        if (allowMultiQueries) options.add("allowMultiQueries=true")
-        val url = "jdbc:mysql://${saved.host}:${saved.port}?" + options.joinToString("&")
-
+        val url = "jdbc:mysql://${saved.host}:${saved.port}?connectTimeout=5000"
         val connection = DriverManager.getConnection(url, saved.username, password)
 
         if (!database.isNullOrBlank()) {
