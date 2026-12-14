@@ -52,13 +52,20 @@ export function el(tag, props = {}, ...children) {
     return node;
 }
 
-export function buildGrid(headers, rows) {
+function dataCell(cell, markValues) {
+    if (cell === null || cell === undefined) return el("td", { className: "null" }, "NULL");
+    const text = String(cell);
+    if (!markValues) return el("td", {}, text);
+    if (text === "") return el("td", { className: "empty", title: "Cadena vacía" });
+    if (/^-?\d+(\.\d+)?$/.test(text)) return el("td", { className: "num" }, text);
+    if (/^\s*[[{]/.test(text)) return el("td", { className: "json", title: text }, text);
+    return el("td", { title: text }, text);
+}
+
+export function buildGrid(headers, rows, markValues = false) {
     const thead = el("thead", {}, el("tr", {}, ...headers.map((h) => el("th", {}, h))));
     const tbody = el("tbody", {}, ...rows.map((row) =>
-        el("tr", {}, ...row.map((cell) =>
-            cell === null || cell === undefined
-                ? el("td", { className: "null" }, "NULL")
-                : el("td", {}, cell)))));
+        el("tr", {}, ...row.map((cell) => dataCell(cell, markValues)))));
     return el("table", { className: "grid" }, thead, tbody);
 }
 

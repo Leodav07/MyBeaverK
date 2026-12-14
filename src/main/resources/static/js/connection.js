@@ -36,7 +36,7 @@ export function initConnections(onOpen) {
             const info = el("div", { className: "saved-info" },
                 el("div", { className: "saved-name" }, c.name),
                 el("div", { className: "saved-meta" }, c.username + "@" + c.host + ":" + c.port));
-            const li = el("li", { dataset: { label: c.name } }, info,
+            const li = el("li", { dataset: { label: c.name, host: c.host } }, info,
                 makeButton("Conectar", "connect", c.id),
                 makeButton("Borrar", "delete", c.id, "danger"));
             return li;
@@ -81,7 +81,7 @@ export function initConnections(onOpen) {
             const session = await post("/connections/session", { host, port, username, password });
             form.password.value = "";
             statusBox.hidden = true;
-            await onOpen({ id: session.id, name: session.name, temporary: true, databases: session.databases });
+            await onOpen({ id: session.id, name: session.name, host, temporary: true, databases: session.databases });
         });
     });
 
@@ -103,14 +103,14 @@ export function initConnections(onOpen) {
         const button = event.target.closest("button[data-action]");
         if (!button) return;
         const id = button.dataset.id;
-        const label = button.closest("li").dataset.label;
+        const { label, host } = button.closest("li").dataset;
 
         if (button.dataset.action === "connect") {
             run(async () => {
                 setStatus("Conectando con \"" + label + "\"…", "");
                 const databases = await request("/connections/" + encodeURIComponent(id) + "/connect", { method: "POST" });
                 statusBox.hidden = true;
-                await onOpen({ id, name: label, temporary: false, databases });
+                await onOpen({ id, name: label, host, temporary: false, databases });
             });
         } else if (button.dataset.action === "delete") {
             if (!window.confirm("¿Borrar la conexión \"" + label + "\"?")) return;

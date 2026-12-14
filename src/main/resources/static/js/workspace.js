@@ -35,6 +35,9 @@ export async function openWorkspace(conn) {
     if (state.types.length === 0) state.types = await request("/object-types");
     state.conn = { id: conn.id, name: conn.name, temporary: conn.temporary };
     $("ws-conn-name").textContent = conn.name + (conn.temporary ? " · sesión sin guardar" : "");
+    $("ws-conn-name").title = $("ws-conn-name").textContent;
+    $("ws-env").hidden = !["localhost", "127.0.0.1", "::1"].includes(String(conn.host || "").toLowerCase());
+    $("sb-result").textContent = "";
     fillDatabases(conn.databases || [], null);
     clearStatus();
     selectTab("detail");
@@ -54,6 +57,7 @@ function fillDatabases(names, keep) {
 
 function changeDatabase(name) {
     state.database = name;
+    $("sb-conn").textContent = state.conn.name + " / " + (name || "sin base");
     buildTree();
     showEmptyDetail();
     emit("database-changed", name);
@@ -115,11 +119,26 @@ async function loadGroup(details, type) {
             })));
         }
         body.replaceChildren(...children);
+        applyFilter();
     } catch (err) {
         delete details.dataset.loaded;
         count.textContent = "!";
         body.replaceChildren(el("p", { className: "hint small error-text" }, err.message));
     }
+}
+
+function applyFilter() {
+    const text = $("tree-filter").value.trim().toLowerCase();
+    document.querySelectorAll(".tree-items li").forEach((li) => {
+        const name = li.querySelector(".tree-name").textContent.toLowerCase();
+        li.hidden = text !== "" && !name.includes(text);
+    });
+}
+
+function setCollapsed(collapsed) {
+    $("view-workspace").classList.toggle("is-collapsed", collapsed);
+    $("ws-collapse").setAttribute("aria-expanded", String(!collapsed));
+    try { localStorage.setItem("sidebar", collapsed ? "collapsed" : "open"); } catch {}
 }
 
 function reloadTree() {
@@ -252,6 +271,15 @@ export function initWorkspace(onClose) {
     });
 
     $("ws-db").addEventListener("change", (event) => changeDatabase(event.target.value || null));
+
+    $("tree-filter").addEventListener("input", applyFilter);
+
+    let startCollapsed = false;
+    try { startCollapsed = localStorage.getItem("sidebar") === "collapsed"; } catch {}
+    setCollapsed(startCollapsed);
+    $("ws-collapse").addEventListener("click", () => {
+        setCollapsed(!$("view-workspace").classList.contains("is-collapsed"));
+    });
 
     $("ws-refresh").addEventListener("click", (event) => withBusy(event.target, async () => {
         try {

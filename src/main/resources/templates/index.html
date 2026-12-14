@@ -1,17 +1,27 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MyBeaver</title>
+    <script>
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";
+        } catch (e) {}
+    </script>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 
-<div id="view-connections">
+<div id="view-connections" class="connections">
     <header class="top">
-        <h1>MyBeaver</h1>
-        <p>Administra tus bases de datos MySQL desde el navegador.</p>
+        <div>
+            <h1>MyBeaver</h1>
+            <p>Administra tus bases de datos MySQL desde el navegador.</p>
+        </div>
+        <button type="button" class="icon-btn theme-toggle" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>
+        </button>
     </header>
 
     <main class="layout">
@@ -23,13 +33,15 @@
                     <label for="name">Nombre (solo para guardarla)</label>
                     <input id="name" name="name" type="text" placeholder="Mi VPS" autocomplete="off">
                 </div>
-                <div class="field">
-                    <label for="host">Servidor</label>
-                    <input id="host" name="host" type="text" placeholder="127.0.0.1" autocomplete="off" required>
-                </div>
-                <div class="field">
-                    <label for="port">Puerto</label>
-                    <input id="port" name="port" type="number" min="1" max="65535" value="3306" inputmode="numeric" autocomplete="off" required>
+                <div class="row">
+                    <div class="field grow">
+                        <label for="host">Servidor</label>
+                        <input id="host" name="host" type="text" placeholder="127.0.0.1" autocomplete="off" required>
+                    </div>
+                    <div class="field port">
+                        <label for="port">Puerto</label>
+                        <input id="port" name="port" type="number" min="1" max="65535" value="3306" inputmode="numeric" autocomplete="off" required>
+                    </div>
                 </div>
                 <div class="field">
                     <label for="username">Usuario</label>
@@ -59,26 +71,35 @@
 </div>
 
 <div id="view-workspace" class="workspace" hidden>
-    <aside class="panel sidebar" aria-label="Explorador de objetos">
-        <div class="ws-head">
-            <div class="ws-brand">MyBeaver</div>
-            <button id="ws-disconnect" type="button" class="secondary small">Desconectar</button>
-        </div>
+    <header class="topbar">
+        <button id="ws-collapse" type="button" class="icon-btn" aria-label="Mostrar u ocultar el explorador" aria-expanded="true" title="Explorador">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 3v10" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+        <div class="ws-brand">MyBeaver</div>
+        <span class="topbar-sep" aria-hidden="true"></span>
         <div class="ws-conn" id="ws-conn-name"></div>
+        <span id="ws-env" class="env-tag" hidden>local</span>
+        <span class="crumb" aria-hidden="true">/</span>
+        <label for="ws-db" class="sr-only">Base de datos</label>
+        <select id="ws-db" class="db-select"></select>
+        <div class="topbar-spacer"></div>
+        <button id="ws-refresh" type="button" class="secondary small">Refrescar</button>
+        <button id="ws-new-db" type="button" class="secondary small">Nueva base</button>
+        <button type="button" class="icon-btn theme-toggle" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>
+        </button>
+        <button id="ws-disconnect" type="button" class="secondary small">Desconectar</button>
+    </header>
 
-        <div class="field">
-            <label for="ws-db">Base de datos</label>
-            <select id="ws-db"></select>
+    <aside class="sidebar" aria-label="Explorador de objetos">
+        <div class="sidebar-head">
+            <label for="tree-filter" class="sr-only">Filtrar objetos</label>
+            <input id="tree-filter" type="search" placeholder="Filtrar objetos…" autocomplete="off">
         </div>
-        <div class="actions">
-            <button id="ws-refresh" type="button" class="secondary small">Refrescar</button>
-            <button id="ws-new-db" type="button" class="secondary small">Nueva base</button>
-        </div>
-
         <nav id="tree" class="tree" aria-label="Objetos"></nav>
     </aside>
 
-    <section class="panel main">
+    <section class="main">
         <div class="tabs" role="tablist">
             <button type="button" role="tab" class="tab" data-tab="detail" aria-selected="true">Objeto</button>
             <button type="button" role="tab" class="tab" data-tab="sql" aria-selected="false">Editor SQL</button>
@@ -89,13 +110,13 @@
         <p id="ws-status" class="status" role="status" aria-live="polite" hidden></p>
 
         <div id="tab-detail" class="tab-panel" role="tabpanel">
-            <p id="detail-empty" class="hint">Elige una base de datos y selecciona un objeto en el árbol de la izquierda.</p>
+            <p id="detail-empty" class="hint empty-state">Elige una base de datos y selecciona un objeto en el árbol de la izquierda.</p>
             <div id="detail" hidden>
                 <div class="detail-head">
                     <span id="detail-type" class="badge"></span>
                     <h2 id="detail-name"></h2>
                 </div>
-                <p id="detail-sub" class="hint"></p>
+                <p id="detail-sub" class="hint small mono"></p>
 
                 <div id="detail-table-extra" hidden>
                     <h3>Columnas</h3>
@@ -111,20 +132,22 @@
                     <button id="ddl-export" type="button" class="secondary">Exportar .sql</button>
                     <button id="ddl-copy" type="button" class="secondary">Copiar</button>
                     <button id="obj-data" type="button" class="secondary" hidden>Ver datos</button>
+                    <span class="toolbar-spacer"></span>
                     <button id="obj-drop" type="button" class="danger" hidden>Generar DROP</button>
                 </div>
             </div>
         </div>
 
-        <div id="tab-sql" class="tab-panel" role="tabpanel" hidden>
-            <p class="hint small">Se ejecuta sobre la base <strong id="sql-db-label">(ninguna)</strong>. Acepta varias sentencias separadas por «;» y la orden DELIMITER. Ctrl+Enter ejecuta (si hay texto seleccionado, solo la selección).</p>
-            <textarea id="sql-input" class="code" rows="12" spellcheck="false" aria-label="Script SQL" placeholder="SELECT * FROM tabla;"></textarea>
-            <div class="toolbar">
-                <button id="sql-run" type="button">Ejecutar</button>
-                <button id="sql-export" type="button" class="secondary">Exportar .sql</button>
+        <div id="tab-sql" class="tab-panel sql-panel" role="tabpanel" hidden>
+            <textarea id="sql-input" class="code sql-input" rows="12" spellcheck="false" aria-label="Script SQL" placeholder="SELECT * FROM tabla;"></textarea>
+            <div class="toolbar sql-toolbar">
+                <button id="sql-run" type="button" title="Ctrl+Enter">Ejecutar</button>
                 <button id="sql-open" type="button" class="secondary">Abrir .sql</button>
+                <button id="sql-export" type="button" class="secondary">Exportar .sql</button>
                 <input id="sql-file" type="file" accept=".sql,.txt" hidden>
                 <button id="sql-clear" type="button" class="secondary">Limpiar</button>
+                <span class="toolbar-spacer"></span>
+                <span class="hint small">Base <strong id="sql-db-label" class="mono">(ninguna)</strong> · Ctrl+Enter ejecuta la selección o todo</span>
                 <label class="inline-field">Máx. filas
                     <input id="sql-max" type="number" min="1" max="5000" value="500">
                 </label>
@@ -146,10 +169,10 @@
                             <option>CSV</option><option>ARCHIVE</option>
                         </select>
                     </div>
-                </div>
-                <div class="field">
-                    <label for="ct-comment">Comentario (opcional)</label>
-                    <input id="ct-comment" type="text" autocomplete="off">
+                    <div class="field grow">
+                        <label for="ct-comment">Comentario (opcional)</label>
+                        <input id="ct-comment" type="text" autocomplete="off">
+                    </div>
                 </div>
 
                 <h3>Columnas</h3>
@@ -193,6 +216,13 @@
             <pre id="cv-sql" class="code-view" hidden></pre>
         </div>
     </section>
+
+    <footer class="statusbar">
+        <span id="sb-conn" class="mono"></span>
+        <span class="sb-item">autocommit</span>
+        <span class="topbar-spacer"></span>
+        <span id="sb-result" class="mono"></span>
+    </footer>
 </div>
 
 <script type="module" th:src="@{/js/app.js}"></script>
